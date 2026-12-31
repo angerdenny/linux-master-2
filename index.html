@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 정보처리기사 · 스터디 노트 v5</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
+    .box { max-width: 720px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+    h1 { margin: 0 0 8px; font-size: 20px; }
+    p { color: #cbd5e1; margin: 0 0 14px; }
+    textarea { width: 100%; min-height: 220px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 12px; font-size: 14px; }
+    .row { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; color: #94a3b8; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>📖 스터디 노트 v5</h1>
+    <p>여기에 본인 <code>study-note-clean-v5.html</code> 내용을 덮어쓰면 됩니다. (브라우저 자동 저장)</p>
+    <textarea id="note" placeholder="오늘 기출 10문제, 키워드 3개, 복습 메모..."></textarea>
+    <div class="row"><span id="status">저장됨</span></div>
+  </div>
+  <script>
+    const KEY = "study_note_clean_v5_cloud_memo";
+    const el = document.getElementById("note");
+    const st = document.getElementById("status");
+    el.value = localStorage.getItem(KEY) || "";
+    el.addEventListener("input", () => {
+      localStorage.setItem(KEY, el.value);
+      st.textContent = "자동 저장됨";
+    });
+  </script>
+</body>
+</html>
