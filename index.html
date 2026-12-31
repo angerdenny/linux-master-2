@@ -3,32 +3,964 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 정보처리기사 · 스터디 노트 v5</title>
+  <title>스터디 노트</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; }
-    .box { max-width: 720px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
-    h1 { margin: 0 0 8px; font-size: 20px; }
-    p { color: #cbd5e1; margin: 0 0 14px; }
-    textarea { width: 100%; min-height: 220px; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 12px; font-size: 14px; }
-    .row { margin-top: 10px; display: flex; justify-content: space-between; align-items: center; color: #94a3b8; font-size: 13px; }
+    :root {
+      --bg: #eef2f6;
+      --paper: #ffffff;
+      --ink: #111827;
+      --muted: #64748b;
+      --line: #cbd5e1;
+      --line-soft: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --accent: #d97706;
+      --accent-soft: #fffbeb;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --bad: #dc2626;
+      --bad-soft: #fef2f2;
+      --pomo-work: #ef4444;
+      --pomo-short: #10b981;
+      --pomo-long: #6366f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    /* 상단 헤더 */
+    .topbar { position: sticky; top: 0; z-index: 100; background: #0f172a; color: #fff; border-bottom: 1px solid #1e293b; }
+    .topbar-inner { max-width: 1260px; margin: 0 auto; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .brand-logo svg { width: 17px; height: 17px; stroke: #fff; }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+
+    /* 뽀모도로 타이머 바 */
+    .pomo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: #1e293b; border: 1px solid #334155; padding: 5px 10px; border-radius: 9px; }
+    .pomo-status-pill { font-size: 11.5px; font-weight: 800; padding: 3px 8px; border-radius: 5px; color: #fff; background: var(--pomo-work); white-space: nowrap; }
+    .pomo-status-pill.short { background: var(--pomo-short); }
+    .pomo-status-pill.long { background: var(--pomo-long); }
+    .pomo-meta { font-size: 11px; color: #94a3b8; font-weight: 600; white-space: nowrap; }
+    .timer-display { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 800; color: #fbbf24; min-width: 54px; text-align: center; }
+    .auto-toggle { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #cbd5e1; font-weight: 700; cursor: pointer; padding: 2px 6px; border-radius: 5px; background: #0f172a; border: 1px solid #334155; user-select: none; }
+    .auto-toggle input { accent-color: #10b981; cursor: pointer; }
+
+    .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .btn { border: none; border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all 0.15s ease; }
+    .btn-dark { background: #334155; color: #f8fafc; }
+    .btn-dark:hover { background: #475569; }
+    .btn-green { background: #10b981; color: #fff; }
+    .btn-green:hover { background: #059669; }
+    .btn-amber { background: #f59e0b; color: #111827; }
+    .btn-amber:hover { background: #d97706; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-red { background: #ef4444; color: #fff; }
+    .btn-red:hover { background: #dc2626; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+    .mode-switch { display: inline-flex; background: #e2e8f0; border-radius: 8px; padding: 3px; gap: 3px; }
+    .mode-btn { border: none; background: transparent; color: #475569; font-size: 12.5px; font-weight: 800; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+    .mode-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+    /* 레이아웃 */
+    .layout { max-width: 1260px; margin: 20px auto; padding: 0 18px 80px; display: grid; grid-template-columns: 1fr 296px; gap: 20px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side-stack { position: static !important; } }
+
+    .exam-paper { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); padding: 24px 30px; }
+    .exam-header { border-top: 3px solid var(--ink); border-bottom: 1.5px solid var(--ink); padding: 12px 0; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .exam-title-sub { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: 0.06em; }
+    .exam-title-main { font-size: 22px; font-weight: 900; }
+
+    .mode-desc { font-size: 12.5px; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; background: var(--primary-soft); color: #1e40af; border: 1px solid #bfdbfe; }
+    .mode-desc.mock { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+    .pill { padding: 5px 11px; border-radius: 9999px; border: 1px solid var(--line); background: #fff; font-size: 12px; font-weight: 600; color: #334155; cursor: pointer; }
+    .pill.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .pill.pin.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .cat-group { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+    .select-cat { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: 600; background: #fff; color: var(--ink); }
+
+    /* 문제 블록 */
+    .q-block { padding: 18px 0 22px; border-bottom: 1px solid var(--line-soft); scroll-margin-top: 84px; }
+    .q-block:last-child { border-bottom: none; }
+    .q-block.is-pinned { background: var(--accent-soft); margin: 0 -14px; padding: 18px 14px 22px; border-radius: 6px; border-bottom: 1px solid #fde68a; }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .q-title-wrap { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 240px; }
+    .q-num { font-size: 17px; font-weight: 900; color: var(--primary); white-space: nowrap; }
+    .q-title { font-size: 15.5px; font-weight: 700; }
+    .q-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .q-cat { font-size: 11px; font-weight: 700; color: #1e40af; background: #dbeafe; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+    .q-subcat { font-size: 11px; font-weight: 700; color: #475569; background: #f1f5f9; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+    .q-pin-btn { border: 1px solid var(--line); background: #fff; color: #475569; border-radius: 5px; padding: 3px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .q-pin-btn.active { background: #f59e0b; border-color: #f59e0b; color: #111827; }
+    .q-img { max-width: 100%; max-height: 280px; margin: 6px 0 12px 28px; border: 1px solid var(--line); border-radius: 6px; display: block; }
+    .q-body { margin-left: 28px; font-size: 14px; color: #1e293b; white-space: pre-wrap; margin-bottom: 10px; }
+    .options { margin-left: 28px; display: flex; flex-direction: column; gap: 6px; }
+    .opt-btn { text-align: left; padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: 6px; background: #fff; font-size: 13.5px; color: var(--ink); cursor: pointer; display: flex; align-items: flex-start; gap: 8px; }
+    .opt-btn:hover { background: #f8fafc; border-color: var(--line); }
+    .opt-btn.selected { background: var(--primary-soft); border-color: var(--primary); font-weight: 600; }
+    .opt-btn.correct { background: var(--ok-soft); border-color: var(--ok); color: #065f46; font-weight: 700; }
+    .opt-btn.wrong { background: var(--bad-soft); border-color: var(--bad); color: #991b1b; }
+    .opt-num { font-weight: 800; flex-shrink: 0; }
+    .short-ans-wrap { margin-left: 28px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .short-input { flex: 1; min-width: 200px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; }
+    .explain-box { margin: 12px 0 0 28px; padding: 12px 14px; border-left: 3px solid var(--primary); background: #f8fafc; border-radius: 0 6px 6px 0; font-size: 13px; color: #1e293b; display: none; }
+    .explain-box.open { display: block; }
+    .explain-box strong { color: var(--primary); }
+    .my-note-badge { display: inline-block; margin-top: 6px; font-size: 11.5px; background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 4px; font-weight: 700; }
+    .q-footer { margin: 10px 0 0 28px; display: flex; gap: 12px; align-items: center; }
+    .link-btn { background: none; border: none; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+    .link-btn:hover { color: var(--primary); }
+    .link-btn.danger:hover { color: var(--bad); }
+
+    /* 우측 사이드바 (OMR + 우선순위 계획) */
+    .side-stack { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 14px; }
+    .omr-panel, .plan-panel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05); }
+    .omr-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); display: flex; justify-content: space-between; align-items: center; }
+    .omr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; text-align: center; }
+    .stat-card { background: #f8fafc; border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 4px; }
+    .stat-card .n { font-size: 15px; font-weight: 800; }
+    .stat-card .l { font-size: 11px; color: var(--muted); }
+    .omr-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 200px; overflow-y: auto; margin-bottom: 12px; }
+    .omr-num { padding: 6px 0; text-align: center; font-size: 12px; font-weight: 700; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; }
+    .omr-num.answered { background: #e0e7ff; border-color: #818cf8; color: #1e3a8a; }
+    .omr-num.correct { background: var(--ok-soft); border-color: var(--ok); color: #065f46; }
+    .omr-num.wrong { background: var(--bad-soft); border-color: var(--bad); color: #991b1b; }
+    .omr-num.pinned { box-shadow: inset 0 0 0 2px #f59e0b; }
+
+    /* 우선순위 계획 & 요일 분석 */
+    .plan-form { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .plan-row { display: flex; gap: 5px; align-items: center; }
+    .plan-input, .plan-select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; background: #fff; color: var(--ink); min-width: 0; }
+    .plan-list { display: flex; flex-direction: column; gap: 5px; max-height: 180px; overflow-y: auto; margin-bottom: 10px; }
+    .plan-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border: 1px solid var(--line-soft); border-radius: 6px; background: #f8fafc; font-size: 12px; }
+    .plan-item.done .plan-text { text-decoration: line-through; color: var(--muted); }
+    .plan-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; cursor: pointer; }
+    .plan-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .p-badge { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+    .p-Q1 { background: #fee2e2; color: #b91c1c; }
+    .p-Q2 { background: #dbeafe; color: #1d4ed8; }
+    .p-Q3 { background: #fef3c7; color: #92400e; }
+    .p-Q4 { background: #e2e8f0; color: #475569; }
+    .day-badge { font-size: 10px; font-weight: 700; color: #475569; background: #e2e8f0; padding: 1px 5px; border-radius: 4px; flex-shrink: 0; }
+
+    .weekday-box { border-top: 1px dashed var(--line); padding-top: 10px; }
+    .weekday-title { font-size: 11.5px; font-weight: 800; color: #334155; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .weekday-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; align-items: end; height: 64px; margin-bottom: 6px; }
+    .w-col { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; justify-content: flex-end; }
+    .w-bar-wrap { width: 100%; height: 42px; background: #f1f5f9; border-radius: 4px; display: flex; align-items: flex-end; overflow: hidden; }
+    .w-bar { width: 100%; background: #3b82f6; border-radius: 4px 4px 0 0; transition: height 0.2s ease; }
+    .w-bar.done-high { background: #10b981; }
+    .w-label { font-size: 10px; font-weight: 700; color: #475569; }
+    .w-summary { font-size: 11px; color: var(--muted); background: #f8fafc; border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 8px; line-height: 1.45; }
+
+    /* 모달 */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+    .modal h2 { font-size: 18px; margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 10px; display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 12px; font-weight: 700; color: #475569; }
+    .form-group input, .form-group textarea, .form-group select { padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; font-size: 13.5px; font-family: inherit; }
+    .pattern-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .pattern-list { border: 1px solid var(--line-soft); border-radius: 8px; background: #f8fafc; padding: 10px; max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .pattern-row { display: grid; grid-template-columns: 28px 1fr 90px auto; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--line-soft); border-radius: 6px; padding: 6px 8px; }
+    .pattern-idx { font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
+    .pattern-row select, .pattern-row input { padding: 5px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 12.5px; }
+    .repeat-box { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: #f1f5f9; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 700; }
+    .dropzone { border: 2px dashed var(--line); border-radius: 8px; padding: 14px; text-align: center; background: #f8fafc; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+    .dropzone:hover { border-color: var(--primary); color: var(--primary); }
+    .preview-img { max-width: 100%; max-height: 180px; margin-top: 8px; border-radius: 6px; border: 1px solid var(--line); }
+    .trash-item { border: 1px solid var(--line-soft); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .trash-item-info { flex: 1; font-size: 13px; }
+    .trash-item-info small { color: var(--muted); display: block; }
+    .import-dropzone { border: 2px dashed #10b981; background: #ecfdf5; color: #065f46; border-radius: 10px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.15s ease; margin-bottom: 16px; }
+    .import-dropzone:hover, .import-dropzone.dragover { background: #d1fae5; border-color: #059669; }
+    .import-dropzone strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .import-dropzone small { font-size: 12px; color: #047857; line-height: 1.5; display: block; }
+
+    #print-sheet { display: none; }
+    @media print {
+      .topbar, .layout, .modal-backdrop { display: none !important; }
+      body { background: #fff; }
+      #print-sheet { display: block !important; padding: 10px 14px; color: #111; }
+      .ps-header { border-top: 2.5px solid #111; border-bottom: 1.5px solid #111; padding: 10px 0; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
+      .ps-cols { column-count: 2; column-gap: 24px; column-rule: 1px solid #cbd5e1; }
+      .ps-q { break-inside: avoid; page-break-inside: avoid; margin-bottom: 16px; font-size: 11.5px; }
+      .ps-answer-page { page-break-before: always; break-before: page; margin-top: 12px; }
+      .ps-ans-item { font-size: 11.5px; border-bottom: 1px dashed #cbd5e1; padding: 7px 0; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>📖 스터디 노트 v5</h1>
-    <p>여기에 본인 <code>study-note-clean-v5.html</code> 내용을 덮어쓰면 됩니다. (브라우저 자동 저장)</p>
-    <textarea id="note" placeholder="오늘 기출 10문제, 키워드 3개, 복습 메모..."></textarea>
-    <div class="row"><span id="status">저장됨</span></div>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <line x1="9" y1="7" x2="16" y2="7"></line>
+            <line x1="9" y1="11" x2="14" y2="11"></line>
+          </svg>
+        </div>
+        <h1>스터디 노트</h1>
+      </div>
+
+      <div class="pomo-bar">
+        <span class="pomo-status-pill" id="pomo-phase-badge">집중</span>
+        <span class="pomo-meta" id="pomo-meta">반복 1 · 1/6</span>
+        <div class="timer-display" id="timer-display">25:00</div>
+        <button class="btn btn-amber btn-sm" id="timer-toggle-btn" type="button">시작</button>
+        <button class="btn btn-dark btn-sm" id="timer-skip-btn" type="button" title="다음 구간으로 넘기기">⏭</button>
+        <button class="btn btn-dark btn-sm" id="timer-reset-btn" type="button" title="처음부터 초기화">↺</button>
+        <label class="auto-toggle" title="타이머 종료 시 자동으로 다음 구간으로 넘어갑니다">
+          <input type="checkbox" id="pomo-auto-chk" checked />
+          자동
+        </label>
+        <button class="btn btn-dark btn-sm" id="pomo-settings-btn" type="button" title="패턴·반복 설정">⚙ 패턴</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-green" id="import-btn" type="button">📂 문제집 불러오기 (.json)</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
+        <button class="btn btn-dark" id="add-modal-btn" type="button">+ 문제 추가</button>
+        <button class="btn btn-dark" id="trash-btn" type="button">🗑 휴지통 (<span id="trash-count">0</span>)</button>
+        <button class="btn btn-amber" id="print-pin-btn" type="button">🖨 고정 시험지 PDF</button>
+      </div>
+    </div>
   </div>
+
+  <div class="layout">
+    <section class="exam-paper">
+      <div class="exam-header">
+        <div>
+          <div class="exam-title-sub">STUDY NOTE &amp; WORKBOOK</div>
+          <div class="exam-title-main" id="exam-heading">연습문제 · 모의고사</div>
+        </div>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="mode-practice-btn" type="button">⚡ 연습문제 모드</button>
+          <button class="mode-btn" id="mode-mock-btn" type="button">📝 모의고사 모드</button>
+        </div>
+      </div>
+
+      <div class="mode-desc" id="mode-desc">
+        <strong>⚡ 연습문제 모드:</strong> 보기를 누르거나 단답형을 확인하면 <strong>정답과 해설이 즉시</strong> 표시됩니다.
+      </div>
+
+      <div class="filter-bar">
+        <button class="pill active" data-filter="all" type="button">전체 문제</button>
+        <button class="pill pin" data-filter="pinned" type="button">★ 고정(별표)</button>
+        <button class="pill" data-filter="wrong" type="button">오답만 보기</button>
+        <div class="cat-group">
+          <select class="select-cat" id="cert-select" title="자격증 선택">
+            <option value="all">전체 자격증</option>
+          </select>
+          <select class="select-cat" id="exam-select" title="회차 / 문제집 선택">
+            <option value="all">전체 회차</option>
+          </select>
+          <select class="select-cat" id="subcat-select" title="세부 과목 선택">
+            <option value="all">전체 과목</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="question-container"></div>
+    </section>
+
+    <aside class="side-stack">
+      <div class="omr-panel">
+        <div class="omr-title">
+          <span>OMR 답안지</span>
+          <span style="font-size:12px; color:#64748b;" id="score-badge">진행 중</span>
+        </div>
+        <div class="omr-stats">
+          <div class="stat-card"><div class="n" id="stat-answered">0</div><div class="l">풀이</div></div>
+          <div class="stat-card"><div class="n" id="stat-correct" style="color:var(--ok);">0</div><div class="l">정답</div></div>
+          <div class="stat-card"><div class="n" id="stat-pinned" style="color:var(--accent);">0</div><div class="l">고정</div></div>
+        </div>
+        <div class="omr-grid" id="omr-grid"></div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button class="btn btn-blue" id="omr-grade-btn" type="button" style="justify-content:center;">최종 채점하기</button>
+          <button class="btn btn-outline" id="reset-solve-btn" type="button" style="justify-content:center;">풀이 기록 초기화</button>
+          <button class="btn btn-outline" id="export-json-btn" type="button" style="justify-content:center;">💾 문제집 백업 (.json)</button>
+        </div>
+      </div>
+
+      <!-- 우선순위 계획 & 요일별 분석 -->
+      <div class="plan-panel">
+        <div class="omr-title">
+          <span>📌 우선순위 계획</span>
+          <span style="font-size:11px; color:#64748b;" id="plan-progress">0/0 완료</span>
+        </div>
+        <div class="plan-form">
+          <div class="plan-row">
+            <select class="plan-select" id="plan-quad" style="width:90px;">
+              <option value="Q1">즉시 실행</option>
+              <option value="Q2" selected>일정 계획</option>
+              <option value="Q3">단순 처리</option>
+              <option value="Q4">제거/보류</option>
+            </select>
+            <select class="plan-select" id="plan-day" style="width:68px;">
+              <option value="월">월</option>
+              <option value="화">화</option>
+              <option value="수">수</option>
+              <option value="목">목</option>
+              <option value="금">금</option>
+              <option value="토">토</option>
+              <option value="일">일</option>
+            </select>
+          </div>
+          <div class="plan-row">
+            <input type="text" class="plan-input" id="plan-input" placeholder="오늘 할 일 입력..." style="flex:1;" />
+            <button type="button" class="btn btn-blue btn-sm" id="plan-add-btn">추가</button>
+          </div>
+        </div>
+
+        <div class="plan-list" id="plan-list"></div>
+
+        <div class="weekday-box">
+          <div class="weekday-title">
+            <span>📊 요일별 작성 분석</span>
+            <span id="weekday-top" style="color:var(--primary); font-weight:700;">-</span>
+          </div>
+          <div class="weekday-bars" id="weekday-bars"></div>
+          <div class="w-summary" id="weekday-summary">할 일을 추가하면 요일별 작성·완료 패턴을 분석합니다.</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 뽀모도로 패턴 모달 -->
+  <div class="modal-backdrop" id="pomo-modal">
+    <div class="modal">
+      <h2>⚙ 뽀모도로 자동 패턴 · 반복 설정</h2>
+      <div class="pattern-presets">
+        <button type="button" class="btn btn-outline btn-sm" id="preset-standard">표준 (집중25 → 휴식5)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="preset-3cycle">3세트+대휴식 (25/5 ×3 → 대휴식15)</button>
+        <button type="button" class="btn btn-outline btn-sm" id="preset-short-focus">짧은 집중 (15/3 ×3 → 대휴식10)</button>
+      </div>
+      <div class="pattern-list" id="pattern-list"></div>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <button type="button" class="btn btn-outline btn-sm" id="add-step-work">+ 집중 추가</button>
+        <button type="button" class="btn btn-outline btn-sm" id="add-step-short">+ 휴식 추가</button>
+        <button type="button" class="btn btn-outline btn-sm" id="add-step-long">+ 대휴식 추가</button>
+      </div>
+      <div class="repeat-box">
+        <span>패턴 반복:</span>
+        <select id="cfg-repeat-mode">
+          <option value="infinite">무한 반복 (∞)</option>
+          <option value="count">지정 횟수만큼 반복</option>
+        </select>
+        <input type="number" id="cfg-repeat-count" min="1" max="99" value="3" style="width:70px; padding:5px 8px; border:1px solid var(--line); border-radius:5px;" />
+        <span id="cfg-repeat-unit">회</span>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-outline" id="close-pomo-modal-btn">취소</button>
+        <button type="button" class="btn btn-blue" id="save-pomo-modal-btn">패턴 저장 및 적용</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 문제 추가 모달 -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal">
+      <h2>+ 새 문제 추가</h2>
+      <div class="dropzone" id="img-dropzone">
+        📸 클릭하거나 <strong>Ctrl+V</strong>로 문제 스크린샷 이미지를 붙여넣으세요.<br />
+        <small>(이미지가 문제 카드에 함께 저장됩니다.)</small>
+        <input type="file" id="m-img-file" accept="image/*" style="display:none;" />
+        <div id="m-img-preview-wrap"></div>
+      </div>
+      <form id="add-q-form" style="margin-top:12px;">
+        <div class="form-row">
+          <div class="form-group">
+            <label>자격증</label>
+            <input type="text" id="m-cert" placeholder="예: 리눅스마스터 2급, 정보처리기사" />
+          </div>
+          <div class="form-group">
+            <label>회차 / 문제집</label>
+            <input type="text" id="m-exam" placeholder="예: 2023년 9월, 2026년 1회" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>세부 과목 (1과목, 2과목 등)</label>
+          <input type="text" id="m-subcat" placeholder="예: 1과목 리눅스 일반, 2과목 DB 구축" />
+        </div>
+        <div class="form-group">
+          <label>문제 제목 / 발문 *</label>
+          <input type="text" id="m-title" required placeholder="문제 핵심을 적거나 붙여넣으세요." />
+        </div>
+        <div class="form-group">
+          <label>지문 / 보기 (객관식은 줄바꿈으로 ① ② ③ ④)</label>
+          <textarea id="m-body" rows="3" placeholder="① 보기1&#10;② 보기2&#10;③ 보기3&#10;④ 보기4"></textarea>
+        </div>
+        <div class="form-group">
+          <label>정답 (객관식은 번호, 단답형은 정답 단어)</label>
+          <input type="text" id="m-answer" placeholder="예: 2 또는 dig" />
+        </div>
+        <div class="form-group">
+          <label>💡 나만의 해설 (선택)</label>
+          <textarea id="m-note" rows="2" placeholder="내가 헷갈렸던 포인트나 암기 팁을 자유롭게 적어두세요."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" class="btn btn-outline" id="close-modal-btn">취소</button>
+          <button type="submit" class="btn btn-blue">확인 후 문제 추가</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 휴지통 모달 -->
+  <div class="modal-backdrop" id="trash-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="margin:0;">🗑 휴지통</h2>
+        <button type="button" class="btn btn-red" id="empty-trash-btn">휴지통 비우기</button>
+      </div>
+      <div id="trash-list"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn btn-outline" id="close-trash-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON 불러오기 확인 모달 -->
+  <div class="modal-backdrop" id="import-confirm-modal">
+    <div class="modal">
+      <h2>📂 파일 불러오기 · 자동 분류 확인</h2>
+      <div style="font-size:12.5px; background:#f8fafc; border:1px solid var(--line-soft); border-radius:6px; padding:8px 12px; margin-bottom:12px;">
+        <strong>선택한 파일:</strong> <span id="imp-filename">-</span> (<span id="imp-count">0</span>문항)
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>인식된 자격증</label>
+          <input type="text" id="imp-cert" placeholder="예: 리눅스마스터 2급" />
+        </div>
+        <div class="form-group">
+          <label>인식된 회차 / 문제집</label>
+          <input type="text" id="imp-exam" placeholder="예: 2023년 9월" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>공통 과목 기본값 (선택)</label>
+        <input type="text" id="imp-sub-default" placeholder="예: 기타/공통 (비워두면 자동 인식)" />
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; margin-top:4px; cursor:pointer;">
+        <input type="checkbox" id="imp-override-all" checked />
+        파일 안의 모든 문제에 위 <strong>자격증 / 회차</strong>를 일괄 적용하기
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="imp-cancel-btn">취소</button>
+        <button type="button" class="btn btn-green" id="imp-apply-btn">확인 후 불러오기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 개별 문제 분류 수정 모달 -->
+  <div class="modal-backdrop" id="edit-meta-modal">
+    <div class="modal">
+      <h2>🏷 문제 분류 수정</h2>
+      <div class="form-group"><label>자격증</label><input type="text" id="em-cert" /></div>
+      <div class="form-group"><label>회차 / 문제집</label><input type="text" id="em-exam" /></div>
+      <div class="form-group"><label>세부 과목</label><input type="text" id="em-sub" /></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button type="button" class="btn btn-outline" id="em-cancel-btn">취소</button>
+        <button type="button" class="btn btn-blue" id="em-save-btn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-sheet"></div>
+
   <script>
-    const KEY = "study_note_clean_v5_cloud_memo";
-    const el = document.getElementById("note");
-    const st = document.getElementById("status");
-    el.value = localStorage.getItem(KEY) || "";
-    el.addEventListener("input", () => {
-      localStorage.setItem(KEY, el.value);
-      st.textContent = "자동 저장됨";
+    const ITEMS_KEY = "study_note_items_clean_v1";
+    const PINNED_KEY = "study_note_pinned_clean_v1";
+    const SOLVE_KEY = "study_note_solves_clean_v1";
+    const TRASH_KEY = "study_note_trash_clean_v1";
+    const POMO_PATTERN_KEY = "study_note_pomo_pattern_v2";
+    const PLAN_KEY = "study_note_priority_plan_v1";
+
+    const DEFAULT_POMO = {
+      steps: [
+        { type: "work", minutes: 25 }, { type: "short", minutes: 5 },
+        { type: "work", minutes: 25 }, { type: "short", minutes: 5 },
+        { type: "work", minutes: 25 }, { type: "long", minutes: 15 }
+      ],
+      repeatMode: "infinite", repeatCount: 3, autoNext: true
+    };
+    const TYPE_LABELS = { work: "집중", short: "휴식", long: "대휴식" };
+    const QUAD_LABELS = { Q1: "즉시 실행", Q2: "일정 계획", Q3: "단순 처리", Q4: "제거/보류" };
+    const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"];
+
+    let appMode = "practice", filterMode = "all", certFilter = "all", examFilter = "all", subjectFilter = "all";
+    let pendingImportList = [], editingMetaId = null, isMockGraded = false;
+    let pomoState = loadJSON(POMO_PATTERN_KEY, DEFAULT_POMO);
+    if (!Array.isArray(pomoState.steps) || pomoState.steps.length === 0) pomoState = JSON.parse(JSON.stringify(DEFAULT_POMO));
+    let currentStepIdx = 0, currentCycle = 1, timerLeft = pomoState.steps[0].minutes * 60, timerId = null, draftSteps = [], tempImgDataUrl = null;
+
+    function loadJSON(key, fallback) {
+      try { const s = localStorage.getItem(key); if (s) return JSON.parse(s); } catch (e) {}
+      return fallback;
+    }
+    function parseCertAndExam(text) {
+      const s = String(text || "").replace(/\.json$/i, "").replace(/[_-]+/g, " ").trim();
+      if (!s) return { cert: "일반", exam: "기본 문제집" };
+      const paren = s.match(/^(.+?)\s*\((.+?)\)$/);
+      if (paren) return { cert: paren[1].trim(), exam: paren[2].trim() };
+      const dateMatch = s.match(/^(.*?)\s*((?:19|20)?\d{2,4}\s*(?:년|\.)?\s*\d{1,2}\s*(?:월|회|차)?(?:\s*\d{1,2}\s*(?:회|차))?.*)$/);
+      if (dateMatch && dateMatch[1].trim()) return { cert: dateMatch[1].trim(), exam: dateMatch[2].trim() };
+      return { cert: s, exam: "기본 문제집" };
+    }
+    function detectSubjectFromText(title, body) {
+      const m = `${title || ""} ${body || ""}`.match(/\[?(\d+\s*과목[^\]\n,)]{0,18})\]?/);
+      return m ? m[1].trim() : "";
+    }
+    function normalizeItem(raw) {
+      let cert = (raw.cert || "").trim(), exam = (raw.exam || "").trim(), subject = (raw.subject || "").trim();
+      if (!cert || !exam) {
+        const parsed = parseCertAndExam(raw.category || cert || "일반");
+        if (!cert) cert = parsed.cert;
+        if (!exam) exam = parsed.exam;
+      }
+      if (!subject) subject = detectSubjectFromText(raw.title, raw.body) || "기타/공통";
+      const category = exam && exam !== "기본 문제집" ? `${cert} (${exam})` : cert;
+      return { ...raw, cert, exam, subject, category };
+    }
+    function loadItems() { const data = loadJSON(ITEMS_KEY, []); return Array.isArray(data) ? data.map(normalizeItem) : []; }
+    function saveItems(arr) { localStorage.setItem(ITEMS_KEY, JSON.stringify(arr)); }
+    function loadPinned() { return loadJSON(PINNED_KEY, []); }
+    function savePinned(arr) { localStorage.setItem(PINNED_KEY, JSON.stringify(arr)); }
+    function loadSolves() { return loadJSON(SOLVE_KEY, {}); }
+    function saveSolves(obj) { localStorage.setItem(SOLVE_KEY, JSON.stringify(obj)); }
+    function loadTrash() { return loadJSON(TRASH_KEY, []); }
+    function saveTrash(arr) { localStorage.setItem(TRASH_KEY, JSON.stringify(arr)); }
+    function loadPlans() { const data = loadJSON(PLAN_KEY, []); return Array.isArray(data) ? data : []; }
+    function savePlans(arr) { localStorage.setItem(PLAN_KEY, JSON.stringify(arr)); }
+
+    function esc(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function parseOptions(body) {
+      const lines = String(body || "").split("\n"), opts = [], stem = [];
+      lines.forEach((line) => {
+        const t = line.trim();
+        if (/^[①②③④⑤]/.test(t)) opts.push(t.replace(/^[①②③④⑤]\s*/, ""));
+        else if (opts.length === 0 && /^[1-4][\.\)]\s+/.test(t)) opts.push(t.replace(/^[1-4][\.\)]\s+/, ""));
+        else stem.push(line);
+      });
+      return opts.length >= 2 ? { stem: stem.join("\n").trim(), options: opts } : { stem: String(body || ""), options: null };
+    }
+    function extractCorrectNumber(ans) {
+      const s = String(ans || "").trim(), map = { "①": 1, "②": 2, "③": 3, "④": 4, "⑤": 5 };
+      if (map[s[0]]) return map[s[0]];
+      const m = s.match(/^([1-5])(?:\D|$)/);
+      return m ? Number(m[1]) : null;
+    }
+    function isCorrect(item, userVal) {
+      if (userVal === undefined || userVal === null || String(userVal).trim() === "") return null;
+      const parsed = parseOptions(item.body);
+      if (parsed.options) {
+        const ansNum = extractCorrectNumber(item.answer);
+        return ansNum ? Number(userVal) === ansNum : null;
+      }
+      const target = String(item.answer || "").split(/[(\n—]/)[0].trim().toLowerCase();
+      if (!target) return null;
+      const uv = String(userVal).trim().toLowerCase();
+      return target.includes(uv) || uv === target;
+    }
+    function getTodayKoreanDay() {
+      const map = ["일", "월", "화", "수", "목", "금", "토"];
+      return map[new Date().getDay()];
+    }
+
+    // 우선순위 계획 & 요일별 작성 분석 렌더링
+    function renderPlans() {
+      const plans = loadPlans();
+      const listEl = document.getElementById("plan-list");
+      const doneCount = plans.filter((p) => p.done).length;
+      document.getElementById("plan-progress").textContent = `${doneCount}/${plans.length} 완료`;
+
+      if (!plans.length) {
+        listEl.innerHTML = `<div style="font-size:11.5px; color:#64748b; text-align:center; padding:8px 0;">등록된 계획이 없습니다.</div>`;
+      } else {
+        listEl.innerHTML = plans.map((p, i) => `
+          <div class="plan-item ${p.done ? "done" : ""}">
+            <label class="plan-left">
+              <input type="checkbox" ${p.done ? "checked" : ""} data-plan-chk="${i}" />
+              <span class="p-badge p-${p.quad}">${QUAD_LABELS[p.quad] || p.quad}</span>
+              <span class="day-badge">${esc(p.day)}</span>
+              <span class="plan-text" title="${esc(p.text)}">${esc(p.text)}</span>
+            </label>
+            <button type="button" class="link-btn danger" data-plan-del="${i}" style="font-size:11px;">삭제</button>
+          </div>
+        `).join("");
+        listEl.querySelectorAll("[data-plan-chk]").forEach((el) => {
+          el.addEventListener("change", () => {
+            const arr = loadPlans();
+            arr[Number(el.dataset.planChk)].done = el.checked;
+            savePlans(arr);
+            renderPlans();
+          });
+        });
+        listEl.querySelectorAll("[data-plan-del]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const arr = loadPlans();
+            arr.splice(Number(el.dataset.planDel), 1);
+            savePlans(arr);
+            renderPlans();
+          });
+        });
+      }
+
+      // 요일별 집계
+      const counts = { 월: 0, 화: 0, 수: 0, 목: 0, 금: 0, 토: 0, 일: 0 };
+      const dones = { 월: 0, 화: 0, 수: 0, 목: 0, 금: 0, 토: 0, 일: 0 };
+      plans.forEach((p) => {
+        if (counts[p.day] !== undefined) {
+          counts[p.day]++;
+          if (p.done) dones[p.day]++;
+        }
+      });
+      const maxC = Math.max(1, ...Object.values(counts));
+      const barsEl = document.getElementById("weekday-bars");
+      barsEl.innerHTML = WEEKDAYS.map((d) => {
+        const c = counts[d], dn = dones[d];
+        const pct = Math.round((c / maxC) * 100);
+        const doneHigh = c > 0 && dn === c;
+        return `
+          <div class="w-col" title="${d}요일: 총 ${c}건 (완료 ${dn}건)">
+            <div class="w-bar-wrap">
+              <div class="w-bar ${doneHigh ? "done-high" : ""}" style="height:${c > 0 ? Math.max(14, pct) : 0}%;"></div>
+            </div>
+            <span class="w-label">${d}</span>
+          </div>
+        `;
+      }).join("");
+
+      const topDay = WEEKDAYS.reduce((best, d) => (counts[d] > counts[best] ? d : best), "월");
+      const totalC = plans.length;
+      const topEl = document.getElementById("weekday-top");
+      const sumEl = document.getElementById("weekday-summary");
+      if (totalC === 0) {
+        topEl.textContent = "-";
+        sumEl.textContent = "할 일을 추가하면 요일별 작성·완료 패턴을 분석합니다.";
+      } else {
+        const rate = Math.round((doneCount / totalC) * 100);
+        topEl.textContent = `최다: ${topDay} (${counts[topDay]}건)`;
+        sumEl.textContent = `이번 주 총 ${totalC}건 작성 · 완료율 ${rate}%. ${topDay}요일에 계획이 가장 많습니다.`;
+      }
+    }
+
+    document.getElementById("plan-day").value = getTodayKoreanDay();
+    document.getElementById("plan-add-btn").addEventListener("click", () => {
+      const inp = document.getElementById("plan-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      const arr = loadPlans();
+      arr.unshift({
+        id: "pl_" + Date.now(),
+        quad: document.getElementById("plan-quad").value,
+        day: document.getElementById("plan-day").value,
+        text,
+        done: false
+      });
+      savePlans(arr);
+      inp.value = "";
+      renderPlans();
     });
+    document.getElementById("plan-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); document.getElementById("plan-add-btn").click(); }
+    });
+
+    // 뽀모도로
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = 660; gain.gain.value = 0.08;
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, 220);
+      } catch (e) {}
+    }
+    function updateTimerUI() {
+      const step = pomoState.steps[currentStepIdx] || pomoState.steps[0];
+      const badge = document.getElementById("pomo-phase-badge");
+      badge.textContent = TYPE_LABELS[step.type] || "집중";
+      badge.className = "pomo-status-pill " + (step.type === "work" ? "" : step.type);
+      const cycleText = pomoState.repeatMode === "infinite" ? `반복 ${currentCycle}` : `반복 ${currentCycle}/${pomoState.repeatCount}`;
+      document.getElementById("pomo-meta").textContent = `${cycleText} · ${currentStepIdx + 1}/${pomoState.steps.length}`;
+      document.getElementById("timer-display").textContent = `${String(Math.floor(timerLeft / 60)).padStart(2, "0")}:${String(timerLeft % 60).padStart(2, "0")}`;
+      document.getElementById("pomo-auto-chk").checked = !!pomoState.autoNext;
+    }
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } document.getElementById("timer-toggle-btn").textContent = "시작"; }
+    function startTimerLoop() {
+      if (timerId) return;
+      document.getElementById("timer-toggle-btn").textContent = "일시정지";
+      timerId = setInterval(() => {
+        timerLeft--;
+        if (timerLeft <= 0) { playBeep(); advanceStep(true); } else updateTimerUI();
+      }, 1000);
+    }
+    function advanceStep(fromTimerEnd) {
+      const wasRunning = !!timerId;
+      currentStepIdx++;
+      if (currentStepIdx >= pomoState.steps.length) {
+        if (pomoState.repeatMode === "count" && currentCycle >= pomoState.repeatCount) {
+          stopTimer(); currentStepIdx = 0; currentCycle = 1; timerLeft = pomoState.steps[0].minutes * 60; updateTimerUI();
+          if (fromTimerEnd) alert(`설정한 뽀모도로 패턴 ${pomoState.repeatCount}회 반복을 완료했습니다!`);
+          return;
+        }
+        currentStepIdx = 0; currentCycle++;
+      }
+      timerLeft = pomoState.steps[currentStepIdx].minutes * 60;
+      updateTimerUI();
+      if (fromTimerEnd && pomoState.autoNext && !wasRunning) startTimerLoop();
+      else if (fromTimerEnd && !pomoState.autoNext) { stopTimer(); alert("구간 완료! 다음 구간을 시작하려면 [시작]을 눌러주세요."); }
+    }
+    function resetTimerAll() { stopTimer(); currentStepIdx = 0; currentCycle = 1; timerLeft = pomoState.steps[0].minutes * 60; updateTimerUI(); }
+
+    function render() {
+      const items = loadItems(), pinned = loadPinned(), pinnedSet = new Set(pinned), solves = loadSolves(), trash = loadTrash();
+      document.getElementById("trash-count").textContent = trash.length;
+      const isPractice = appMode === "practice";
+      document.getElementById("mode-practice-btn").classList.toggle("active", isPractice);
+      document.getElementById("mode-mock-btn").classList.toggle("active", !isPractice);
+      const desc = document.getElementById("mode-desc");
+      if (isPractice) { desc.className = "mode-desc"; desc.innerHTML = "<strong>⚡ 연습문제 모드:</strong> 보기를 클릭하거나 단답형을 확인하면 <strong>정답과 해설이 즉시</strong> 표시됩니다."; }
+      else { desc.className = "mode-desc mock"; desc.innerHTML = isMockGraded ? "<strong>📝 모의고사 채점 완료:</strong> 각 문제의 정답 여부와 해설이 공개되었습니다." : "<strong>📝 모의고사 모드:</strong> 실전처럼 정답이 숨겨져 있습니다. 모두 푼 뒤 우측 <strong>[최종 채점하기]</strong>를 눌러주세요."; }
+
+      const certSel = document.getElementById("cert-select");
+      const certs = Array.from(new Set(items.map((i) => i.cert))).sort();
+      if (certFilter !== "all" && !certs.includes(certFilter)) certFilter = "all";
+      certSel.innerHTML = `<option value="all">전체 자격증</option>` + certs.map((c) => `<option value="${esc(c)}" ${certFilter === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+
+      const examSel = document.getElementById("exam-select");
+      const examPool = certFilter === "all" ? items : items.filter((i) => i.cert === certFilter);
+      const exams = Array.from(new Set(examPool.map((i) => i.exam))).sort();
+      if (examFilter !== "all" && !exams.includes(examFilter)) examFilter = "all";
+      examSel.innerHTML = `<option value="all">전체 회차</option>` + exams.map((ex) => `<option value="${esc(ex)}" ${examFilter === ex ? "selected" : ""}>${esc(ex)}</option>`).join("");
+
+      const subSel = document.getElementById("subcat-select");
+      const subPool = examPool.filter((i) => examFilter === "all" || i.exam === examFilter);
+      const subs = Array.from(new Set(subPool.map((i) => i.subject))).sort();
+      if (subjectFilter !== "all" && !subs.includes(subjectFilter)) subjectFilter = "all";
+      subSel.innerHTML = `<option value="all">전체 과목</option>` + subs.map((s) => `<option value="${esc(s)}" ${subjectFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("");
+
+      const filtered = items.filter((item) => {
+        if (certFilter !== "all" && item.cert !== certFilter) return false;
+        if (examFilter !== "all" && item.exam !== examFilter) return false;
+        if (subjectFilter !== "all" && item.subject !== subjectFilter) return false;
+        if (filterMode === "pinned" && !pinnedSet.has(item.id)) return false;
+        if (filterMode === "wrong") return isCorrect(item, solves[item.id]) === false;
+        return true;
+      });
+      document.getElementById("stat-pinned").textContent = pinned.length;
+
+      const qContainer = document.getElementById("question-container"), circled = ["①", "②", "③", "④", "⑤"];
+      if (filtered.length === 0) {
+        qContainer.innerHTML = `<div class="import-dropzone" id="empty-dropzone" style="padding:36px 18px; margin-top:8px;"><strong>📂 여기를 누르거나 문제집(.json) 파일을 끌어다 놓으세요</strong><small>• 지원 형식: <b>.json</b> 파일만 불러올 수 있습니다.<br/>• 권장 파일명: <b>자격증이름_회차.json</b></small><div style="margin-top:12px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;"><button type="button" class="btn btn-green" id="empty-import-btn">📂 문제집(.json) 선택</button><button type="button" class="btn btn-blue" id="empty-add-btn">+ 직접 문제 추가</button></div></div>`;
+        const ed = document.getElementById("empty-dropzone");
+        if (ed) {
+          ed.addEventListener("click", (e) => { if (e.target.id === "empty-add-btn") return; document.getElementById("import-file").click(); });
+          ed.addEventListener("dragover", (e) => { e.preventDefault(); ed.classList.add("dragover"); });
+          ed.addEventListener("dragleave", () => ed.classList.remove("dragover"));
+          ed.addEventListener("drop", (e) => { e.preventDefault(); ed.classList.remove("dragover"); const file = e.dataTransfer?.files?.[0]; if (file) processImportFile(file); });
+        }
+        const ea = document.getElementById("empty-add-btn");
+        if (ea) ea.addEventListener("click", (e) => { e.stopPropagation(); addModal.classList.add("open"); });
+      } else {
+        qContainer.innerHTML = filtered.map((item, idx) => {
+          const isPinned = pinnedSet.has(item.id), { stem, options } = parseOptions(item.body), userVal = solves[item.id];
+          const hasUserVal = userVal !== undefined && String(userVal).trim() !== "", showResult = isPractice ? hasUserVal : isMockGraded;
+          const ansNum = options ? extractCorrectNumber(item.answer) : null, res = showResult ? isCorrect(item, userVal) : null;
+          let answerUI = "";
+          if (options) {
+            answerUI = `<div class="options">` + options.map((opt, oi) => {
+              const num = oi + 1, cls = ["opt-btn"];
+              if (Number(userVal) === num) cls.push("selected");
+              if (showResult && ansNum) { if (num === ansNum) cls.push("correct"); else if (Number(userVal) === num) cls.push("wrong"); }
+              return `<button type="button" class="${cls.join(" ")}" data-opt="${esc(item.id)}" data-val="${num}"><span class="opt-num">${circled[oi] || num}</span><span>${esc(opt)}</span></button>`;
+            }).join("") + `</div>`;
+          } else {
+            answerUI = `<div class="short-ans-wrap"><input type="text" class="short-input" data-short="${esc(item.id)}" value="${esc(userVal || "")}" placeholder="정답을 입력하고 Enter..." />${isPractice ? `<button type="button" class="btn btn-blue" data-check-short="${esc(item.id)}">확인</button>` : ""}${showResult && res !== null ? `<span style="font-size:12.5px; font-weight:800; color:${res ? "var(--ok)" : "var(--bad)"};">${res ? "✓ 정답" : "✗ 오답"}</span>` : ""}</div>`;
+          }
+          return `<article class="q-block ${isPinned ? "is-pinned" : ""}" id="qcard-${esc(item.id)}"><div class="q-head"><div class="q-title-wrap"><span class="q-num">${String(idx + 1).padStart(2, "0")}.</span><span class="q-title">${esc(item.title)}</span></div><div class="q-badges"><span class="q-cat">${esc(item.cert)}</span><span class="q-subcat">${esc(item.exam)}</span><span class="q-subcat">${esc(item.subject)}</span><button type="button" class="q-pin-btn ${isPinned ? "active" : ""}" data-pin="${esc(item.id)}">${isPinned ? "★ 고정됨" : "☆ 고정"}</button></div></div>${item.image ? `<img src="${item.image}" class="q-img" alt="문제 이미지" />` : ""}${stem ? `<div class="q-body">${esc(stem)}</div>` : ""}${answerUI}<div class="q-footer">${isPractice ? `<button type="button" class="link-btn" data-toggle-exp="${esc(item.id)}">해설 열기/닫기</button>` : ""}<button type="button" class="link-btn" data-edit-meta="${esc(item.id)}">🏷 분류 수정</button><button type="button" class="link-btn danger" data-del="${esc(item.id)}" style="margin-left:auto;">휴지통으로 이동</button></div><div class="explain-box ${showResult ? "open" : ""}" id="exp-${esc(item.id)}"><strong>정답:</strong> ${esc(item.answer || "미등록")}${item.note ? `<br/><span class="my-note-badge">💡 나만의 해설</span> ${esc(item.note).replace(/\n/g, "<br/>")}` : ""}</div></article>`;
+        }).join("");
+      }
+
+      let answeredCount = 0, correctCount = 0;
+      const omr = document.getElementById("omr-grid");
+      omr.innerHTML = filtered.map((item, idx) => {
+        const uv = solves[item.id], hasAns = uv !== undefined && String(uv).trim() !== "";
+        if (hasAns) answeredCount++;
+        const showResult = isPractice ? hasAns : isMockGraded, res = showResult ? isCorrect(item, uv) : null;
+        if (res === true) correctCount++;
+        const cls = ["omr-num"];
+        if (pinnedSet.has(item.id)) cls.push("pinned");
+        if (showResult && res === true) cls.push("correct");
+        else if (showResult && res === false) cls.push("wrong");
+        else if (hasAns) cls.push("answered");
+        return `<button type="button" class="${cls.join(" ")}" data-jump="${esc(item.id)}">${idx + 1}</button>`;
+      }).join("");
+      document.getElementById("stat-answered").textContent = answeredCount;
+      document.getElementById("stat-correct").textContent = (isPractice || isMockGraded) ? correctCount : "-";
+      document.getElementById("score-badge").textContent = (isPractice || isMockGraded) ? `${correctCount} / ${filtered.length}점` : "채점 대기";
+
+      qContainer.querySelectorAll("[data-opt]").forEach((btn) => btn.addEventListener("click", () => { const s = loadSolves(); s[btn.dataset.opt] = Number(btn.dataset.val); saveSolves(s); render(); }));
+      qContainer.querySelectorAll("[data-short]").forEach((inp) => { inp.addEventListener("input", () => { const s = loadSolves(); s[inp.dataset.short] = inp.value; saveSolves(s); }); inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && isPractice) render(); }); });
+      qContainer.querySelectorAll("[data-check-short]").forEach((btn) => btn.addEventListener("click", () => render()));
+      qContainer.querySelectorAll("[data-pin]").forEach((btn) => btn.addEventListener("click", () => { const id = btn.dataset.pin, p = loadPinned(), i = p.indexOf(id); if (i >= 0) p.splice(i, 1); else p.push(id); savePinned(p); render(); }));
+      qContainer.querySelectorAll("[data-toggle-exp]").forEach((btn) => btn.addEventListener("click", () => { const el = document.getElementById("exp-" + btn.dataset.toggleExp); if (el) el.classList.toggle("open"); }));
+      qContainer.querySelectorAll("[data-edit-meta]").forEach((btn) => btn.addEventListener("click", () => {
+        const id = btn.dataset.editMeta, target = loadItems().find((i) => i.id === id); if (!target) return;
+        editingMetaId = id; document.getElementById("em-cert").value = target.cert || ""; document.getElementById("em-exam").value = target.exam || ""; document.getElementById("em-sub").value = target.subject || ""; document.getElementById("edit-meta-modal").classList.add("open");
+      }));
+      qContainer.querySelectorAll("[data-del]").forEach((btn) => btn.addEventListener("click", () => {
+        const id = btn.dataset.del, all = loadItems(), target = all.find((i) => i.id === id); if (!target) return;
+        const trashList = loadTrash(); trashList.unshift({ ...target, deletedAt: new Date().toLocaleString("ko-KR") }); saveTrash(trashList); saveItems(all.filter((i) => i.id !== id)); render();
+      }));
+      omr.querySelectorAll("[data-jump]").forEach((btn) => btn.addEventListener("click", () => { const el = document.getElementById("qcard-" + btn.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+    }
+
+    document.getElementById("timer-toggle-btn").addEventListener("click", () => { if (timerId) stopTimer(); else startTimerLoop(); });
+    document.getElementById("timer-skip-btn").addEventListener("click", () => advanceStep(false));
+    document.getElementById("timer-reset-btn").addEventListener("click", resetTimerAll);
+    document.getElementById("pomo-auto-chk").addEventListener("change", (e) => { pomoState.autoNext = e.target.checked; localStorage.setItem(POMO_PATTERN_KEY, JSON.stringify(pomoState)); });
+
+    const pomoModal = document.getElementById("pomo-modal"), repeatModeSel = document.getElementById("cfg-repeat-mode"), repeatCountInp = document.getElementById("cfg-repeat-count"), repeatUnit = document.getElementById("cfg-repeat-unit");
+    function syncRepeatUI() { const c = repeatModeSel.value === "count"; repeatCountInp.style.display = c ? "inline-block" : "none"; repeatUnit.style.display = c ? "inline" : "none"; }
+    repeatModeSel.addEventListener("change", syncRepeatUI);
+    function renderPatternDraft() {
+      const listEl = document.getElementById("pattern-list");
+      listEl.innerHTML = draftSteps.map((st, idx) => `<div class="pattern-row"><span class="pattern-idx">${idx + 1}</span><select data-p-type="${idx}"><option value="work" ${st.type === "work" ? "selected" : ""}>🔥 집중</option><option value="short" ${st.type === "short" ? "selected" : ""}>☕ 휴식</option><option value="long" ${st.type === "long" ? "selected" : ""}>🛋 대휴식</option></select><input type="number" min="1" max="180" value="${st.minutes}" data-p-min="${idx}" /><button type="button" class="btn btn-red btn-sm" data-p-del="${idx}" ${draftSteps.length <= 1 ? "disabled" : ""}>삭제</button></div>`).join("");
+      listEl.querySelectorAll("[data-p-type]").forEach((el) => el.addEventListener("change", () => { draftSteps[Number(el.dataset.pType)].type = el.value; }));
+      listEl.querySelectorAll("[data-p-min]").forEach((el) => el.addEventListener("input", () => { draftSteps[Number(el.dataset.pMin)].minutes = Math.max(1, Number(el.value) || 1); }));
+      listEl.querySelectorAll("[data-p-del]").forEach((el) => el.addEventListener("click", () => { if (draftSteps.length <= 1) return; draftSteps.splice(Number(el.dataset.pDel), 1); renderPatternDraft(); }));
+    }
+    document.getElementById("pomo-settings-btn").addEventListener("click", () => { draftSteps = JSON.parse(JSON.stringify(pomoState.steps)); repeatModeSel.value = pomoState.repeatMode || "infinite"; repeatCountInp.value = pomoState.repeatCount || 3; syncRepeatUI(); renderPatternDraft(); pomoModal.classList.add("open"); });
+    document.getElementById("close-pomo-modal-btn").addEventListener("click", () => pomoModal.classList.remove("open"));
+    document.getElementById("add-step-work").addEventListener("click", () => { draftSteps.push({ type: "work", minutes: 25 }); renderPatternDraft(); });
+    document.getElementById("add-step-short").addEventListener("click", () => { draftSteps.push({ type: "short", minutes: 5 }); renderPatternDraft(); });
+    document.getElementById("add-step-long").addEventListener("click", () => { draftSteps.push({ type: "long", minutes: 15 }); renderPatternDraft(); });
+    document.getElementById("preset-standard").addEventListener("click", () => { draftSteps = [{ type: "work", minutes: 25 }, { type: "short", minutes: 5 }]; renderPatternDraft(); });
+    document.getElementById("preset-3cycle").addEventListener("click", () => { draftSteps = [{ type: "work", minutes: 25 }, { type: "short", minutes: 5 }, { type: "work", minutes: 25 }, { type: "short", minutes: 5 }, { type: "work", minutes: 25 }, { type: "long", minutes: 15 }]; renderPatternDraft(); });
+    document.getElementById("preset-short-focus").addEventListener("click", () => { draftSteps = [{ type: "work", minutes: 15 }, { type: "short", minutes: 3 }, { type: "work", minutes: 15 }, { type: "short", minutes: 3 }, { type: "work", minutes: 15 }, { type: "long", minutes: 10 }]; renderPatternDraft(); });
+    document.getElementById("save-pomo-modal-btn").addEventListener("click", () => { pomoState = { steps: draftSteps.map((s) => ({ type: s.type, minutes: Math.max(1, Number(s.minutes) || 1) })), repeatMode: repeatModeSel.value, repeatCount: Math.max(1, Number(repeatCountInp.value) || 1), autoNext: document.getElementById("pomo-auto-chk").checked }; localStorage.setItem(POMO_PATTERN_KEY, JSON.stringify(pomoState)); resetTimerAll(); pomoModal.classList.remove("open"); });
+
+    document.getElementById("mode-practice-btn").addEventListener("click", () => { appMode = "practice"; render(); });
+    document.getElementById("mode-mock-btn").addEventListener("click", () => { appMode = "mock"; isMockGraded = false; render(); });
+    document.querySelectorAll(".pill[data-filter]").forEach((btn) => btn.addEventListener("click", () => { document.querySelectorAll(".pill[data-filter]").forEach((b) => b.classList.remove("active")); btn.classList.add("active"); filterMode = btn.dataset.filter; render(); }));
+    document.getElementById("cert-select").addEventListener("change", (e) => { certFilter = e.target.value; examFilter = "all"; subjectFilter = "all"; render(); });
+    document.getElementById("exam-select").addEventListener("change", (e) => { examFilter = e.target.value; subjectFilter = "all"; render(); });
+    document.getElementById("subcat-select").addEventListener("change", (e) => { subjectFilter = e.target.value; render(); });
+    document.getElementById("omr-grade-btn").addEventListener("click", () => { isMockGraded = true; render(); });
+    document.getElementById("reset-solve-btn").addEventListener("click", () => { if (!confirm("풀이 기록을 초기화할까요?")) return; saveSolves({}); isMockGraded = false; render(); });
+
+    document.getElementById("print-pin-btn").addEventListener("click", () => {
+      const items = loadItems(), pinnedSet = new Set(loadPinned()), targets = items.filter((i) => pinnedSet.has(i.id));
+      if (targets.length === 0) { alert("고정(★)된 문제가 없습니다."); return; }
+      const circled = ["①", "②", "③", "④", "⑤"], sheet = document.getElementById("print-sheet");
+      sheet.innerHTML = `<div class="ps-header"><h1>스터디 노트 · 핵심 문제집</h1></div><div class="ps-cols">${targets.map((item, idx) => { const { stem, options } = parseOptions(item.body); return `<div class="ps-q"><div style="font-weight:800;">${idx + 1}. [${esc(item.category)} - ${esc(item.subject)}] ${esc(item.title)}</div>${stem ? `<div style="white-space:pre-wrap;">${esc(stem)}</div>` : ""}${options ? options.map((o, oi) => `<div style="margin-left:8px;">${circled[oi] || oi + 1} ${esc(o)}</div>`).join("") : `<div>정답: _______________</div>`}</div>`; }).join("")}</div><div class="ps-answer-page"><div class="ps-header"><h1>정답 및 해설</h1></div>${targets.map((item, idx) => `<div class="ps-ans-item"><strong>${idx + 1}. 정답:</strong> ${esc(item.answer || "미등록")}${item.note ? `<br/><span>💡 ${esc(item.note)}</span>` : ""}</div>`).join("")}</div>`;
+      window.print();
+    });
+
+    const trashModal = document.getElementById("trash-modal");
+    function renderTrash() {
+      const list = loadTrash(), el = document.getElementById("trash-list");
+      if (list.length === 0) { el.innerHTML = `<div style="text-align:center; padding:30px; color:#64748b;">휴지통이 비어 있습니다.</div>`; return; }
+      el.innerHTML = list.map((item, idx) => `<div class="trash-item"><div class="trash-item-info"><strong>${esc(item.title)}</strong><small>${esc(item.category || "일반")} · ${esc(item.subject || "")} · 삭제됨: ${esc(item.deletedAt || "")}</small></div><button type="button" class="btn btn-green" data-restore="${idx}">복원</button><button type="button" class="btn btn-red" data-perm-del="${idx}">영구삭제</button></div>`).join("");
+      el.querySelectorAll("[data-restore]").forEach((btn) => btn.addEventListener("click", () => { const i = Number(btn.dataset.restore), t = loadTrash(), [restored] = t.splice(i, 1); delete restored.deletedAt; const items = loadItems(); items.unshift(restored); saveItems(items); saveTrash(t); renderTrash(); render(); }));
+      el.querySelectorAll("[data-perm-del]").forEach((btn) => btn.addEventListener("click", () => { const i = Number(btn.dataset.permDel), t = loadTrash(); t.splice(i, 1); saveTrash(t); renderTrash(); render(); }));
+    }
+    document.getElementById("trash-btn").addEventListener("click", () => { renderTrash(); trashModal.classList.add("open"); });
+    document.getElementById("close-trash-btn").addEventListener("click", () => trashModal.classList.remove("open"));
+    document.getElementById("empty-trash-btn").addEventListener("click", () => { if (!confirm("휴지통의 모든 문제를 영구 삭제할까요?")) return; saveTrash([]); renderTrash(); render(); });
+
+    const addModal = document.getElementById("add-modal"), imgDrop = document.getElementById("img-dropzone"), imgFile = document.getElementById("m-img-file"), imgPreview = document.getElementById("m-img-preview-wrap");
+    function handleImageFile(file) { if (!file || !file.type.startsWith("image/")) return; const r = new FileReader(); r.onload = (ev) => { tempImgDataUrl = ev.target.result; imgPreview.innerHTML = `<img src="${tempImgDataUrl}" class="preview-img" alt="첨부 미리보기" />`; }; r.readAsDataURL(file); }
+    imgDrop.addEventListener("click", () => imgFile.click());
+    imgFile.addEventListener("change", (e) => handleImageFile(e.target.files[0]));
+    window.addEventListener("paste", (e) => { if (!addModal.classList.contains("open")) return; for (const it of (e.clipboardData?.items || [])) { if (it.type.startsWith("image/")) { handleImageFile(it.getAsFile()); break; } } });
+    document.getElementById("add-modal-btn").addEventListener("click", () => addModal.classList.add("open"));
+    document.getElementById("close-modal-btn").addEventListener("click", () => addModal.classList.remove("open"));
+    document.getElementById("add-q-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cert = document.getElementById("m-cert").value.trim() || "일반", exam = document.getElementById("m-exam").value.trim() || "기본 문제집", sub = document.getElementById("m-subcat").value.trim() || "기타/공통";
+      const cat = exam && exam !== "기본 문제집" ? `${cert} (${exam})` : cert, title = document.getElementById("m-title").value.trim();
+      const items = loadItems(); items.push({ id: "wb_" + Date.now(), cert, exam, category: cat, subject: sub, title, body: document.getElementById("m-body").value.trim(), answer: document.getElementById("m-answer").value.trim(), note: document.getElementById("m-note").value.trim(), image: tempImgDataUrl || null });
+      saveItems(items); e.target.reset(); tempImgDataUrl = null; imgPreview.innerHTML = ""; addModal.classList.remove("open"); render();
+    });
+
+    const impFile = document.getElementById("import-file"), impModal = document.getElementById("import-confirm-modal");
+    document.getElementById("import-btn").addEventListener("click", () => impFile.click());
+    function processImportFile(f) {
+      if (!f) return;
+      if (!/\.json$/i.test(f.name)) { alert("문제집 불러오기는 .json 파일만 지원합니다."); return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result), list = (Array.isArray(parsed) ? parsed : (parsed.items || [])).filter((raw) => raw && (raw.title || raw.body));
+          if (list.length === 0) { alert("불러올 문제가 없습니다."); return; }
+          pendingImportList = list;
+          const fileMeta = parseCertAndExam(f.name), firstMeta = list[0] ? normalizeItem(list[0]) : { cert: "일반", exam: "기본 문제집" };
+          document.getElementById("imp-filename").textContent = f.name;
+          document.getElementById("imp-count").textContent = list.length;
+          document.getElementById("imp-cert").value = fileMeta.cert !== "일반" ? fileMeta.cert : firstMeta.cert;
+          document.getElementById("imp-exam").value = fileMeta.exam !== "기본 문제집" ? fileMeta.exam : firstMeta.exam;
+          document.getElementById("imp-sub-default").value = "";
+          document.getElementById("imp-override-all").checked = true;
+          impModal.classList.add("open");
+        } catch (err) { alert("JSON 파일 형식이 올바르지 않습니다."); }
+      };
+      reader.readAsText(f, "utf-8");
+    }
+    impFile.addEventListener("change", (e) => { processImportFile(e.target.files[0]); impFile.value = ""; });
+    document.getElementById("imp-cancel-btn").addEventListener("click", () => { pendingImportList = []; impModal.classList.remove("open"); });
+    document.getElementById("imp-apply-btn").addEventListener("click", () => {
+      const customCert = document.getElementById("imp-cert").value.trim() || "일반", customExam = document.getElementById("imp-exam").value.trim() || "기본 문제집", defaultSub = document.getElementById("imp-sub-default").value.trim(), overrideAll = document.getElementById("imp-override-all").checked;
+      const existing = loadItems(), ids = new Set(existing.map((i) => i.id)); let added = 0;
+      pendingImportList.forEach((raw, idx) => {
+        const norm = normalizeItem(raw), cert = overrideAll ? customCert : (norm.cert || customCert), exam = overrideAll ? customExam : (norm.exam || customExam);
+        const subject = (norm.subject && norm.subject !== "기타/공통") ? norm.subject : (defaultSub || "기타/공통"), category = exam && exam !== "기본 문제집" ? `${cert} (${exam})` : cert;
+        let id = norm.id || `imp_${Date.now()}_${idx}`; while (ids.has(id)) id += "_x"; ids.add(id);
+        existing.push({ id, cert, exam, category, subject, title: norm.title || `문제 ${idx + 1}`, body: norm.body || "", answer: norm.answer || "", note: norm.note || "", image: norm.image || null }); added++;
+      });
+      saveItems(existing); pendingImportList = []; impModal.classList.remove("open"); certFilter = customCert; examFilter = customExam; subjectFilter = "all"; alert(`총 ${added}문항을 불러왔습니다!`); render();
+    });
+
+    const editMetaModal = document.getElementById("edit-meta-modal");
+    document.getElementById("em-cancel-btn").addEventListener("click", () => { editingMetaId = null; editMetaModal.classList.remove("open"); });
+    document.getElementById("em-save-btn").addEventListener("click", () => {
+      if (!editingMetaId) return;
+      const items = loadItems(), target = items.find((i) => i.id === editingMetaId);
+      if (target) { target.cert = document.getElementById("em-cert").value.trim() || "일반"; target.exam = document.getElementById("em-exam").value.trim() || "기본 문제집"; target.subject = document.getElementById("em-sub").value.trim() || "기타/공통"; target.category = target.exam !== "기본 문제집" ? `${target.cert} (${target.exam})` : target.cert; saveItems(items); }
+      editingMetaId = null; editMetaModal.classList.remove("open"); render();
+    });
+
+    document.getElementById("export-json-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadItems(), null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `study-note-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    updateTimerUI();
+    renderPlans();
+    render();
   </script>
 </body>
 </html>
